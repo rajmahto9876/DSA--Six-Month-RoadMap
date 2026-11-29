@@ -1,101 +1,90 @@
 /*
-	- You are given an integer n. Your task is to compute the GCD (greatest common divisor) of two values:
-	- sumOdd: the sum of the smallest n positive odd numbers.
-	- sumEven: the sum of the smallest n positive even numbers.
+	- You are given a binary string s of length n, where:
+		'1' represents an active section.
+		'0' represents an inactive section.
+	- You can perform at most one trade to maximize the number of active sections in s. In a trade, you:
 
-	Return the GCD of sumOdd and sumEven.
+	- Convert a contiguous block of '1's that is surrounded by '0's to all '0's.
+	Afterward, convert a contiguous block of '0's that is surrounded by '1's to all '1's.
+	- Return the maximum number of active sections in s after making the optimal trade.
+	- Note: Treat s as if it is augmented with a '1' at both ends, 
+		forming t = '1' + s + '1'. The augmented '1's do not contribute to the final count.
+
 
 	Example 1:
-		Input: n = 4
-		Output: 4
-
+		Input: s = "01"
+		Output: 1
 		Explanation:
-			Sum of the first 4 odd numbers sumOdd = 1 + 3 + 5 + 7 = 16
-			Sum of the first 4 even numbers sumEven = 2 + 4 + 6 + 8 = 20
-			Hence, GCD(sumOdd, sumEven) = GCD(16, 20) = 4.
+			Because there is no block of '1's surrounded by '0's, no valid trade is possible. The maximum number of active sections is 1.
 
 	Example 2:
-		Input: n = 5
-		Output: 5
-
+		Input: s = "0100"
+		Output: 4
 		Explanation:
-			Sum of the first 5 odd numbers sumOdd = 1 + 3 + 5 + 7 + 9 = 25
-			Sum of the first 5 even numbers sumEven = 2 + 4 + 6 + 8 + 10 = 30
-			Hence, GCD(sumOdd, sumEven) = GCD(25, 30) = 5.
-
-	Constraints:
-		1 <= n <= 1000
+			String "0100" → Augmented to "101001".
+			Choose "0100", convert "101001" → "100001" → "111111".
+			The final string without augmentation is "1111". The maximum number of active sections is 4.
+		
+	Example 3:
+		Input: s = "1000100"
+		Output: 7
+		Explanation:
+			String "1000100" → Augmented to "110001001".
+			Choose "000100", convert "110001001" → "110000001" → "111111111".
 
 */
 
 
 #include <iostream>
-#include <numeric> // For std::gcd (C++17)
 
 using namespace std;
 
 class Solution
 {
     public:
-    	int sumEven(int num)
-    	{
-    		int sum = 0;
-    		int count = 0;
-    		int i = 1;
+    	int maxActiveSectionsAfterTrade(string str)
+	    {
+	        int n = str.size();
+	        int ones = 0;
 
-    		while(count!= num)
-    		{
-    			if(i%2 == 0)
-    			{
-    				count++;
-    				sum = sum + i;
-    			}
-    			i++;
-    		}
-    		return sum;
-    	}
+	        vector<int> zeroBlocks;   // lengths of consecutive '0' runs, in order
+	        int i = 0;
 
-    	int sumOdd(int num)
-    	{
-    		int sum = 0;
-    		int count = 0;
-    		int i = 1;
+	        while (i < n)
+	        {
+	            int j = i;
+	            while (j < n && str[j] == str[i]) j++;
 
-    		while(count!= num)
-    		{
-    			if(i%2!= 0)
-    			{
-    				count++;
-    				sum = sum + i;
-    			}
-    			i++;
-    		}
-    		return sum;
-    	}
+	            if (str[i] == '1')
+            	{
+            		ones += j - i;
+            	}
+	            else  
+	            {
+	            	zeroBlocks.push_back(j - i);
+	            }
 
-        int gcdOfOddEvenSums(int nums)
-        {
-        	int sumOfEven = sumEven(nums);
-        	int sumOfOdds = sumOdd(nums);
+	            i = j;
+	        }
 
-        	cout <<"Even Sum = " <<sumOfEven <<" Odd Sum = "<<sumOfOdds <<endl; 
-        	
-        	while (sumOfOdds!= 0)
-        	{
-			    int temp = sumOfOdds;
-			    sumOfOdds = sumOfEven % sumOfOdds;   // leftover after fitting b into a
-			    sumOfEven = temp;    // the old b becomes the new big number
-			}
-			return sumOfEven;
-    	}
+	        // Two consecutive zero blocks are always separated by exactly one
+	        // block of '1's, which is therefore surrounded by '0's -> valid trade.
+	        int bestGain = 0;
+	        for (size_t k = 0; k + 1 < zeroBlocks.size(); k++)
+	        {
+	            bestGain = max(bestGain, zeroBlocks[k] + zeroBlocks[k + 1]);
+	        }
+
+	        return ones + bestGain;
+	    }
 };
 
 int main()
 {
     Solution S1;
-    int num = 4;
+    string str = "1000100";
 
-    int result = S1.gcdOfOddEvenSums(num);
+    int result = S1.maxActiveSectionsAfterTrade(str);
 
     cout <<"Output is = " << result <<endl;    
     return 0;
